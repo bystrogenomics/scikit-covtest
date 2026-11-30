@@ -27,6 +27,18 @@ GENE_IDS = HERE / "data/tcga_pancan_gene_ids.txt"
 PATHWAYS = HERE / "data/reactome_pathways_2026-06-21.gmt"
 
 
+def style_axis(ax):
+    """Apply the publication style shared by the paper figures."""
+    ax.grid(False)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["bottom"].set_linewidth(1.5)
+    ax.spines["left"].set_linewidth(1.5)
+    ax.tick_params(
+        axis="both", direction="out", length=4.5, width=1.1, labelsize=14
+    )
+
+
 def read_pathways(n_columns, minimum, maximum):
     identifiers = GENE_IDS.read_text().splitlines()
     if identifiers[0] != "sample" or len(identifiers) != n_columns + 1:
@@ -106,9 +118,11 @@ def calibrate(pathways, n_brca, n_luad, repetitions, seed, output_dir):
     fig, ax = plt.subplots(figsize=(6, 6), constrained_layout=True)
     ax.plot(expected, pvalues, color="#5B8DB8", lw=1.5)
     ax.plot([0, 1], [0, 1], color="0.4", ls="--")
-    ax.set(xlabel="Expected uniform p-value", ylabel="Observed p-value",
-           title="TCGA pathway-dimension null calibration", xlim=(0, 1), ylim=(0, 1))
-    ax.spines[["top", "right"]].set_visible(False)
+    ax.set(xlim=(0, 1), ylim=(0, 1))
+    ax.set_xlabel("Expected uniform p-value", fontsize=18)
+    ax.set_ylabel("Observed p-value", fontsize=18)
+    ax.set_title("TCGA pathway null calibration", fontsize=20, pad=12)
+    style_axis(ax)
     fig.savefig(output_dir / "figure_tcga_null_calibration.pdf")
     fig.savefig(output_dir / "figure_tcga_null_calibration.png", dpi=300)
 
@@ -132,14 +146,16 @@ def save(rows, output_dir, args):
     fig, axes = plt.subplots(1, 2, figsize=(15, 5.2), constrained_layout=True)
     axes[0].scatter(rank, -np.log10(np.maximum(p, 1e-20)), s=12, color="#5B8DB8")
     axes[0].axhline(-np.log10(.05 / len(rows)), color="0.4", ls="--")
-    axes[0].set(xlabel="Reactome pathway rank", ylabel="-log10(analytic p-value)",
-                title="Pathway-level analytic p-values")
+    axes[0].set_xlabel("Reactome pathway rank", fontsize=18)
+    axes[0].set_ylabel("-log10(analytic p-value)", fontsize=18)
+    axes[0].set_title("Pathway-level analytic p-values", fontsize=20, pad=12)
     axes[1].scatter(rank, -np.log10(np.maximum(q, 1e-20)), s=12, color="#9C8AC7")
     axes[1].axhline(-np.log10(.05), color="0.4", ls="--")
-    axes[1].set(xlabel="Reactome pathway rank", ylabel="-log10(BY-adjusted value)",
-                title="BY-adjusted analytic p-values")
+    axes[1].set_xlabel("Reactome pathway rank", fontsize=18)
+    axes[1].set_ylabel("-log10(BY-adjusted q-value)", fontsize=18)
+    axes[1].set_title("BY-adjusted q-values", fontsize=20, pad=12)
     for ax in axes:
-        ax.spines[["top", "right"]].set_visible(False)
+        style_axis(ax)
     fig.savefig(output_dir / "figure_tcga.pdf")
     fig.savefig(output_dir / "figure_tcga.png", dpi=300)
 
